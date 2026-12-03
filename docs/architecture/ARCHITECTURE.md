@@ -1,40 +1,49 @@
 # Architecture — ClauseCheck
 
-Status: approved minimal design. No source code, migrations or runtime behavior is claimed to exist.
+Status: proposed minimal design for the ₹32,500 bounded pilot. No source code, migrations or runtime behavior is claimed to exist. Decision records are in `adr/`.
 
 ## Deployment shape and modules
-**Next.js full-stack application with server-side domain modules.** Prefer one deployable business backend to keep the ₹32,500 envelope realistic. Preview stack: `Next.js, PDF text extraction, PostgreSQL`. Select maintained supported versions during implementation. Build the client preview without a language, speech, vision, or image model. Seeded data must be enough to click through F1–F4 without a provider account.
 
-Modules: identity/configuration → contract, checklist, finding. UI requests pass through server-side validation and domain permissions before database writes or provider calls. For a worker-only tool, configuration uses an operator-only file/environment, not unnecessary registration screens.
+**One Next.js full-stack application with server-side domain modules and a PDF text-extraction library.** Modules: reviewer identity → PDF/pasted-text intake/private storage → text extraction → versioned required/watch checklist → literal matching/excerpts → review → checklist export → audit. Every mutation passes server-side validation and reviewer-scope authorization. No OCR, LLM, legal-analysis or external document-service module exists.
 
-Data flow: authorized input → validation/limits → persist minimal record → apply domain logic → human review where required → authorized external action/export → persisted outcome. Slow external operations use a bounded job table/worker where necessary. Start with cron or Postgres-backed job records; add Redis/BullMQ only if workflow concurrency/retry demands justify the extra service (the workflow-builder idea may warrant it after measurement).
+Data flow: text-based PDF/pasted text → extracted text → checklist version → literal findings/excerpts → reviewer → export. Extraction/matching/export are synchronous at the 30-page limit and idempotent by contract + checklist version. Scanned/failed PDFs remain uncheckable and visible.
 
-## Conceptual data model
-- `Contract(objectKey,version,status)`
-- `ChecklistItem(phrase,kind)`
-- `Finding(itemId,status,excerpt)`
-- Add stable IDs, created/updated timestamps and owner/business scope to persisted entities; keep personal fields only when required.
-- Job/Event when asynchronous: id, sourceEventId (unique per provider), entityId, state, attempts, nextAttemptAt and sanitized lastError. Replaying the same event must not duplicate an external effect.
-- AuditEntry: actor, action, resource, timestamp, outcome; redact tokens and sensitive bodies.
+## Conceptual data model and access
 
-Storage proposal: **PostgreSQL for business records and job/event state**. Objects are private by default and referenced by key; downloads require authorized expiring links. DB foreign keys and indexes are to be implemented after entity/volume approval, not presumed present. Enforce relationship ownership and unique provider IDs. Store financial values as integer paise with currency; choose exact decimal arithmetic for rates/quantities, and define rounding before invoice/royalty/calorie-independent calculations.
+- `Contract(id,businessId,title,sourceKey,pastedText,extractedText,pageCount,version,status,failureReason)` — Reviewer read/create; Worker read/extract.
+- `Checklist(id,businessId,version,status,createdBy)` and `ChecklistItem(id,checklistId,phrase,kind)` — Reviewer read/write; Worker read. Kind is `required` or `watch`.
+- `Finding(id,contractId,checklistVersion,itemId,status,matchCount,excerpt,positions)` — Reviewer read; Worker create. Unique contract + checklist version + item.
+- `ExportBatch(id,contractId,checklistVersion,exportNumber,format,status,fileKey,createdBy,createdAt)` — Reviewer read/create; Worker render. Unique export ID/number.
+- `AuditEntry(actor,action,resource,timestamp,outcome)` — Reviewer read; service append. Redact contract text.
+
+All entities carry stable IDs, business scope and created/updated timestamps. PDFs/source text are private. Findings/exports retain contract and checklist versions. Exact constraints/retention are implemented after CL-01 to CL-06 close.
 
 ## State flow and invariants
+
 `uploaded → checked → reviewed → exported`
 
-Reject actions that do not apply to the current state; use a version/transaction guard on competing mutations. A failed provider action preserves retryable state and visible failure evidence. Finished/approved financial or contractual outputs are versioned rather than silently overwritten. No public publication or irreversible write is triggered merely by displaying a preview.
+- Successful upload/extraction creates `uploaded`; failed/scanned extraction creates no checkable contract.
+- Successful checklist run: `uploaded → checked`; invalid checklist/check failure leaves `uploaded` with retryable evidence.
+- Reviewer marks review complete: `checked → reviewed`; editing checklist/contract creates a new version and requires re-check/re-review.
+- Successful export: `reviewed → exported`; failed export leaves `reviewed` and a retryable export.
+- Re-running the same contract/checklist version is idempotent and does not duplicate findings; a new version preserves prior export evidence.
+
+Reject invalid transitions and stale versions. A failed extraction/export leaves the prior state unchanged and visible for retry.
 
 ## Security and privacy model
-- Default single-business scope. Every resource query checks ownership/membership; role checking alone is insufficient. Explicitly public pages expose only publishable fields.
-- Operator authentication: use one maintained auth mechanism with secure sessions/CSRF protection as applicable. If worker-only, restrict OS/service account and configuration access instead. No phone OTP requirement without a real user need.
-- Store secrets on the server/environment; encrypt long-lived provider tokens and rotate on handover. HTTPS; never ship a service key to browser JavaScript.
-- Validate file type/size and identifiers; sanitize rendered rich text; parameterize DB access; rate-limit public entry points; avoid private-network URL fetching and revalidate redirects/DNS for any URL ingestion.
-- Validate provider webhook signature over the required raw payload; reject stale/replayed events when supported; persist before acknowledging when reliable processing requires it.
-- Use test data before production. Agree retention/deletion, access logs, backup retention and third-party processing consent with the client. Do not put original client screenshots/data in public portfolios.
+
+- Single-reviewer scope. Every contract, checklist, finding and export query checks reviewer ownership; anonymous access is denied.
+- Use one maintained operator auth mechanism with secure sessions. Worker may extract/match but cannot change the checklist or export.
+- Validate PDF type/page/size, pasted-text length, phrase entries and export fields; parameterize database access. Escape excerpts and spreadsheet formulas.
+- Store PDFs privately and serve authorized downloads. Record audit for intake, checklist, check, export and denied attempts.
+- Use synthetic contracts until production approval. Agree retention/backup and offboarding before real contract text.
 
 ## Product-specific safety / design decisions
-- Not legal advice or a substitute for counsel.
-- Contract text stays in the application database.
-- A match is case-insensitive literal text. A missing phrase does not prove the idea is absent in other words.
 
-These are proposed guardrails, not signed ADRs. Full OpenAPI, database DDL, exhaustive state diagrams and vendor-specific code contracts are intentionally deferred until approved scope/provider access.
+- Not legal advice or a substitute for counsel.
+- Contract text stays in the application database; no external AI/document provider receives it.
+- Matching is literal and case-insensitive; no stemming, synonyms, regex or model interpretation.
+- A missing phrase means “phrase not found”, not that the idea is absent in other words.
+- Scanned/image-only PDFs are rejected; OCR is not included.
+
+These decisions are recorded with Status, Context, Decision and Consequences in `adr/`.

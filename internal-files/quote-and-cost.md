@@ -28,8 +28,13 @@ Quote line items on the studio API use rupees.
 Model review, legal validity guarantees, autonomous negotiation, jurisdiction-complete advice, scanned OCR. Also excluded: native mobile apps, enterprise multi-tenancy unless explicitly scoped, data migration, 24/7 support, custom hardware, penetration-test certification and full legal/tax compliance certification.
 
 ## Still open before a quote is sent
-- Tax inclusive or exclusive
-- Revisions included
-- Whether a contract signature is required
-- Quote valid-until date
-- Warranty, support, cancellation and IP terms
+
+| Item | Owner | Status | Due gate / build impact |
+|---|---|---|---|
+| CL-01 page/file-size/pasted-text limits | Client reviewer + Studio lead | Open — blocker | M1; blocks intake |
+| CL-02 literal matching and required/watch semantics | Client reviewer | Open — blocker | M1; blocks checklist |
+| CL-03 excerpt length and safe highlighting | Client reviewer + Studio lead | Open — blocker | M1; blocks findings |
+| CL-04 scanned/encrypted/corrupt PDF rejection | Client reviewer + Studio lead | Open — blocker | M1; blocks intake |
+| CL-05 export format/fields/disclaimer/retention | Client reviewer | Open — blocker | M2; blocks export |
+| CL-06 synthetic contracts, acceptance signatory and retention | Client owner | Open — blocker | M2/M3; blocks acceptance |
+| CL-07 tax inclusive/exclusive, revisions, contract signature, quote validity, warranty, support, cancellation and IP | Studio lead + Client owner | Open — commercial gate | Blocks quote/contract |
