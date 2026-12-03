@@ -23,8 +23,8 @@ A phrase checklist reports found or missing text in a contract. It is not a lega
 - **F4:** Export the checklist. This is not a legal opinion.
 
 ## Budget the request would carry
-- Proposed: ₹24,000
-- Same amount in paise for `POST /requests`: 2400000
+- Proposed: ₹32,500
+- Same amount in paise for `POST /requests`: 3250000
 - Currency: INR
 - Flexible: no, until a client negotiates
 - Deadline: not set

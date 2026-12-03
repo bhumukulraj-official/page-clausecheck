@@ -1,6 +1,6 @@
 # Product requirements — ClauseCheck
 
-Status: approved for build. Budget envelope: ₹24,000.
+Status: approved for build. Budget envelope: ₹32,500.
 
 ## Business problem
 SMBs want a first pass that shows whether agreed phrases are present before a lawyer reads the file. The original business claims are supplied assumptions, not independently validated market statistics.
