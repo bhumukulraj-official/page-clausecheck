@@ -1,0 +1,129 @@
+{
+  "repoName": "page-clausecheck",
+  "lane": "page",
+  "productName": "ClauseCheck",
+  "displayTitle": "ClauseCheck - Contract Phrase Checklist",
+  "sourceFolder": "nestlancer-documentation/projects/24-contractiq",
+  "stage": "planning",
+  "seedStatus": "not_seeded",
+  "notes": [
+    "Copied from the planning pack. No quote has been issued, no payment has been received, and no delivery has been accepted.",
+    "Request budget on the studio API is paise. Quote line items are rupees. Payment amounts are paise.",
+    "Assign a real Nestlancer client account before writing seed JSON. Do not mark this project completed in seed until handover evidence exists."
+  ],
+  "request": {
+    "title": "ClauseCheck - Contract Phrase Checklist",
+    "description": "SMBs want a first pass that shows whether agreed phrases are present before a lawyer reads the file. The original business claims are supplied assumptions, not independently validated market statistics.",
+    "buildConcept": "A phrase checklist reports found or missing text in a contract. It is not a legal opinion.",
+    "intendedBuyer": "Startup / Legal Consultant",
+    "clientAccount": null,
+    "category": "webDevelopment",
+    "currency": "INR",
+    "budget": {
+      "proposedRupees": 24000,
+      "proposedPaise": 2400000,
+      "minPaise": 2400000,
+      "maxPaise": 2400000,
+      "flexible": false
+    },
+    "requirements": [
+      "F1: Upload one text-based PDF or paste contract text, up to 30 pages.",
+      "F2: Run a checklist of phrases the reviewer marked as required or as watch-words.",
+      "F3: Show found or missing for each phrase, with the surrounding sentence when found.",
+      "F4: Export the checklist. This is not a legal opinion."
+    ],
+    "timeline": null
+  },
+  "quote": {
+    "status": "not_issued",
+    "currency": "INR",
+    "taxPercentage": null,
+    "taxNote": "Tax treatment is unconfirmed. Hosting, domains, messaging, API fees and payment transaction fees are excluded and paid by the client.",
+    "totalRupees": 24000,
+    "totalPaise": 2400000,
+    "pilotLabel": "bounded pilot MVP",
+    "lineItems": [
+      {
+        "description": "Brief, prototype and provider feasibility",
+        "quantity": 1,
+        "unitPriceRupees": 4800,
+        "unitPricePaise": 480000
+      },
+      {
+        "description": "Implement the approved pilot workflow",
+        "quantity": 1,
+        "unitPriceRupees": 13200,
+        "unitPricePaise": 1320000
+      },
+      {
+        "description": "Acceptance tests and defect corrections",
+        "quantity": 1,
+        "unitPriceRupees": 3600,
+        "unitPricePaise": 360000
+      },
+      {
+        "description": "Deployment instructions and handover",
+        "quantity": 1,
+        "unitPriceRupees": 2400,
+        "unitPricePaise": 240000
+      }
+    ],
+    "schedule": {
+      "label": "50/50",
+      "advance": {
+        "when": "accepted quote/agreement",
+        "rupees": 12000,
+        "paise": 1200000
+      },
+      "final": {
+        "when": "agreed final review gate",
+        "rupees": 12000,
+        "paise": 1200000
+      }
+    },
+    "revisionsIncluded": null,
+    "requiresContract": null,
+    "validUntil": null,
+    "excludedScope": "Model review, legal validity guarantees, autonomous negotiation, jurisdiction-complete advice, scanned OCR. Also excluded: native mobile apps, enterprise multi-tenancy unless explicitly scoped, data migration, 24/7 support, custom hardware, penetration-test certification and full legal/tax compliance certification."
+  },
+  "delivery": {
+    "status": "not_started",
+    "truthfulDescription": "proposed ClauseCheck pilot for Startup / Legal Consultant",
+    "gates": [
+      {
+        "id": "M1",
+        "name": "M1 — scope feasibility",
+        "evidence": "F1 inputs, sample data, access/permissions and provider sandbox success",
+        "clientApproval": "Owner approves bounded scope and baseline fixtures",
+        "status": "pending"
+      },
+      {
+        "id": "M2",
+        "name": "M2 — reviewable pilot",
+        "evidence": "Demonstrate F1–F4 and failure handling on staging",
+        "clientApproval": "Owner reviews artifacts and requests in-scope corrections",
+        "status": "pending"
+      },
+      {
+        "id": "M3",
+        "name": "M3 — handover",
+        "evidence": "Acceptance tests, repository/export, deployment instructions and restore evidence",
+        "clientApproval": "Named signatory records final acceptance",
+        "status": "pending"
+      }
+    ],
+    "goNoGo": [
+      "Not legal advice or a substitute for counsel.",
+      "Contract text stays in the application database.",
+      "A match is case-insensitive literal text. A missing phrase does not prove the idea is absent in other words."
+    ],
+    "repositoryUrl": null,
+    "deploymentUrl": null,
+    "acceptance": {
+      "signatory": null,
+      "date": null
+    },
+    "paymentsReceived": [],
+    "finalDelivery": null
+  }
+}
